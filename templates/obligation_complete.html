@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+
+{% block title %}Complete Obligation - CentenaryBank{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'obligations:obligation_list' %}">Obligations</a></li>
+            <li class="breadcrumb-item active">Complete Obligation</li>
+        </ol>
+    </nav>
+    <h1>Complete Obligation</h1>
+    <p class="text-muted mb-0">Mark this obligation as completed</p>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Obligation Details -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-clipboard-check"></i> Obligation Details</h5>
+            </div>
+            <div class="card-body">
+                <h5>{{ obligation.title }}</h5>
+                <p class="text-muted">{{ obligation.description }}</p>
+                
+                <div class="row mb-3">
+                    <div class="col-md-3">
+                        <strong>Category:</strong>
+                        <p><span class="badge bg-secondary">{{ obligation.get_category_display }}</span></p>
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Priority:</strong>
+                        <p><span class="badge {% if obligation.priority == 'high' %}bg-danger{% elif obligation.priority == 'medium' %}bg-warning{% else %}bg-secondary{% endif %}">
+                            {{ obligation.get_priority_display }}
+                        </span></p>
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Frequency:</strong>
+                        <p class="text-muted">{{ obligation.get_frequency_display }}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Due Date:</strong>
+                        <p class="text-muted {% if obligation.is_overdue %}text-danger{% endif %}">
+                            {{ obligation.due_date }}
+                            {% if obligation.is_overdue %}
+                            <br><small>({{ obligation.days_until_due|stringformat:"d"|slice:"1:" }} days overdue)</small>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <strong>Owner:</strong>
+                        <p class="text-muted">{{ obligation.owner }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Assigned To:</strong>
+                        <p class="text-muted">
+                            {% for person in obligation.assigned_to_list %}
+                                {{ person }}{% if not forloop.last %}, {% endif %}
+                            {% endfor %}
+                        </p>
+                    </div>
+                </div>
+
+                {% if obligation.related_policies.exists %}
+                <div class="mt-3">
+                    <strong>Related Policies:</strong>
+                    <div class="d-flex flex-wrap gap-2 mt-2">
+                        {% for policy in obligation.related_policies.all %}
+                        <span class="badge bg-info">{{ policy.policy_number }} - {{ policy.policy_name }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Completion Form -->
+        <div class="card border-success">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-check-circle"></i> Mark as Completed</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">
+                        {{ form.non_field_errors }}
+                    </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label for="{{ form.completed_date.id_for_label }}" class="form-label">{{ form.completed_date.label }} <span class="text-danger">*</span></label>
+                        {{ form.completed_date }}
+                        {% if form.completed_date.errors %}
+                        <div class="invalid-feedback d-block">{{ form.completed_date.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.evidence.id_for_label }}" class="form-label">{{ form.evidence.label }}</label>
+                        {{ form.evidence }}
+                        {% if form.evidence.errors %}
+                        <div class="invalid-feedback d-block">{{ form.evidence.errors.0 }}</div>
+                        {% endif %}
+                        {% if form.evidence.help_text %}
+                        <div class="form-text">{{ form.evidence.help_text }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.notes.id_for_label }}" class="form-label">{{ form.notes.label }}</label>
+                        {{ form.notes }}
+                        {% if form.notes.errors %}
+                        <div class="invalid-feedback d-block">{{ form.notes.errors.0 }}</div>
+                        {% endif %}
+                        {% if form.notes.help_text %}
+                        <div class="form-text">{{ form.notes.help_text }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-check mb-4">
+                        {{ form.confirmed }}
+                        <label class="form-check-label" for="{{ form.confirmed.id_for_label }}">
+                            {{ form.confirmed.label }}
+                        </label>
+                        {% if form.confirmed.errors %}
+                        <div class="invalid-feedback d-block">{{ form.confirmed.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle"></i> Mark as Completed
+                        </button>
+                        <a href="{% url 'obligations:obligation_list' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h5 class="card-title mb-3">
+                    <i class="bi bi-info-circle text-success"></i> Completion Checklist
+                </h5>
+                <div class="small">
+                    <p><strong>Before marking as completed:</strong></p>
+                    <ul class="mb-3">
+                        <li>Verify all required actions are done</li>
+                        <li>Collect and list all evidence documents</li>
+                        <li>Add completion notes for record-keeping</li>
+                        <li>Confirm the completion date is accurate</li>
+                    </ul>
+
+                    {% if obligation.frequency != 'one-time' %}
+                    <div class="alert alert-info mb-0">
+                        <i class="bi bi-repeat"></i> <strong>Recurring Obligation:</strong> This obligation will need to be completed again based on its frequency ({{ obligation.get_frequency_display }}).
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

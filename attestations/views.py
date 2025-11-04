@@ -6,6 +6,11 @@ from datetime import date, timedelta
 from .models import Attestation, AttestationCertificate, StaffMember
 from .forms import AttestationForm, BulkAttestationForm, StaffMemberForm, AttestationCompletionForm
 from policies.models import Policy
+from .notifications import (
+    send_attestation_assignment_email,
+    send_attestation_completion_confirmation,
+    send_bulk_assignment_summary
+)
 
 
 @login_required
@@ -101,7 +106,15 @@ def attestation_create(request):
         form = AttestationForm(request.POST)
         if form.is_valid():
             attestation = form.save()
-            messages.success(request, f'Attestation assigned to {attestation.staff_member.name}')
+            
+            # Send email notification to staff member
+            email_sent = send_attestation_assignment_email(attestation)
+            
+            if email_sent:
+                messages.success(request, f'Attestation assigned to {attestation.staff_member.name} and email notification sent')
+            else:
+                messages.success(request, f'Attestation assigned to {attestation.staff_member.name} (email notification failed)')
+            
             return redirect('attestations:attestation_list')
         else:
             # Show validation errors
@@ -134,16 +147,22 @@ def attestation_bulk_assign(request):
             for staff in staff_members:
                 # Check if attestation already exists
                 if not Attestation.objects.filter(policy=policy, staff_member=staff).exists():
-                    Attestation.objects.create(
+                    attestation = Attestation.objects.create(
                         policy=policy,
                         staff_member=staff,
                         assigned_date=assigned_date,
                         due_date=due_date,
                         status='pending'
                     )
+                    # Send email notification to each staff member
+                    send_attestation_assignment_email(attestation)
                     created_count += 1
             
-            messages.success(request, f'Policy assigned to {created_count} staff member(s)')
+            # Send summary email to admin
+            if created_count > 0 and request.user.email:
+                send_bulk_assignment_summary(created_count, policy.policy_name, request.user.email)
+            
+            messages.success(request, f'Policy assigned to {created_count} staff member(s) with email notifications sent')
             return redirect('attestations:attestation_list')
     else:
         form = BulkAttestationForm(request.GET or None)
@@ -176,7 +195,14 @@ def attestation_complete(request, attestation_id):
             policy.acknowledged_by += 1
             policy.save()
             
-            messages.success(request, f'You have successfully attested to "{attestation.policy.policy_name}"')
+            # Send confirmation email
+            email_sent = send_attestation_completion_confirmation(attestation)
+            
+            if email_sent:
+                messages.success(request, f'You have successfully attested to "{attestation.policy.policy_name}". A confirmation email has been sent.')
+            else:
+                messages.success(request, f'You have successfully attested to "{attestation.policy.policy_name}"')
+            
             return redirect('attestations:attestation_list')
     else:
         form = AttestationCompletionForm()

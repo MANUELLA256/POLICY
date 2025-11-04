@@ -1,9 +1,13 @@
-from django.shortcuts import render, get_object_or_404
-from django.db.models import Q
+from django.shortcuts import render, get_object_or_404, redirect
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from django.db.models import Q, Count
 from datetime import date, timedelta
 from .models import Obligation
+from .forms import ObligationForm, ObligationCompletionForm
 
 
+@login_required
 def obligation_list(request):
     """Obligations overview and management"""
     
@@ -99,3 +103,119 @@ def obligation_list(request):
     }
     
     return render(request, 'obligations.html', context)
+
+
+@login_required
+def obligation_create(request):
+    """Create a new obligation"""
+    if request.method == 'POST':
+        form = ObligationForm(request.POST)
+        if form.is_valid():
+            obligation = form.save()
+            messages.success(request, f'Obligation "{obligation.title}" created successfully')
+            return redirect('obligations:obligation_list')
+    else:
+        form = ObligationForm()
+    
+    context = {
+        'form': form,
+        'action': 'Create',
+        'current_page': 'obligations',
+    }
+    return render(request, 'obligation_form.html', context)
+
+
+@login_required
+def obligation_edit(request, obligation_id):
+    """Edit an existing obligation"""
+    obligation = get_object_or_404(Obligation, id=obligation_id)
+    
+    if request.method == 'POST':
+        form = ObligationForm(request.POST, instance=obligation)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f'Obligation "{obligation.title}" updated successfully')
+            return redirect('obligations:obligation_list')
+    else:
+        form = ObligationForm(instance=obligation)
+    
+    context = {
+        'form': form,
+        'obligation': obligation,
+        'action': 'Edit',
+        'current_page': 'obligations',
+    }
+    return render(request, 'obligation_form.html', context)
+
+
+@login_required
+def obligation_delete(request, obligation_id):
+    """Delete an obligation"""
+    obligation = get_object_or_404(Obligation, id=obligation_id)
+    
+    if request.method == 'POST':
+        title = obligation.title
+        obligation.delete()
+        messages.success(request, f'Obligation "{title}" deleted successfully')
+        return redirect('obligations:obligation_list')
+    
+    context = {
+        'obligation': obligation,
+        'current_page': 'obligations',
+    }
+    return render(request, 'obligation_confirm_delete.html', context)
+
+
+@login_required
+def obligation_detail(request, obligation_id):
+    """View obligation details"""
+    obligation = get_object_or_404(Obligation, id=obligation_id)
+    
+    # Update status if overdue
+    obligation.update_status()
+    
+    context = {
+        'obligation': obligation,
+        'current_page': 'obligations',
+    }
+    return render(request, 'obligation_detail.html', context)
+
+
+@login_required
+def obligation_complete(request, obligation_id):
+    """Mark an obligation as completed"""
+    obligation = get_object_or_404(Obligation, id=obligation_id)
+    
+    if request.method == 'POST':
+        form = ObligationCompletionForm(request.POST)
+        if form.is_valid():
+            obligation.status = 'completed'
+            obligation.completed_date = form.cleaned_data['completed_date']
+            
+            # Add evidence if provided
+            if form.cleaned_data['evidence']:
+                if obligation.evidence:
+                    obligation.evidence += ', ' + form.cleaned_data['evidence']
+                else:
+                    obligation.evidence = form.cleaned_data['evidence']
+            
+            # Add completion notes
+            if form.cleaned_data['notes']:
+                if obligation.notes:
+                    obligation.notes += f"\n\nCompleted on {form.cleaned_data['completed_date']}:\n{form.cleaned_data['notes']}"
+                else:
+                    obligation.notes = f"Completed on {form.cleaned_data['completed_date']}:\n{form.cleaned_data['notes']}"
+            
+            obligation.save()
+            
+            messages.success(request, f'Obligation "{obligation.title}" marked as completed')
+            return redirect('obligations:obligation_list')
+    else:
+        form = ObligationCompletionForm()
+    
+    context = {
+        'obligation': obligation,
+        'form': form,
+        'current_page': 'obligations',
+    }
+    return render(request, 'obligation_complete.html', context)

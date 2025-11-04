@@ -62,3 +62,37 @@ class Obligation(models.Model):
     @property
     def evidence_list(self):
         return [doc.strip() for doc in self.evidence.split(',') if doc.strip()]
+    
+    @property
+    def is_overdue(self):
+        """Check if obligation is overdue"""
+        from datetime import date
+        if self.status == 'completed':
+            return False
+        return self.due_date < date.today()
+    
+    @property
+    def days_until_due(self):
+        """Calculate days until due date (negative if overdue)"""
+        from datetime import date
+        delta = self.due_date - date.today()
+        return delta.days
+    
+    @property
+    def completion_percentage(self):
+        """Calculate completion percentage based on status"""
+        status_percentages = {
+            'pending': 0,
+            'in-progress': 50,
+            'completed': 100,
+            'overdue': 0,
+        }
+        return status_percentages.get(self.status, 0)
+    
+    def update_status(self):
+        """Auto-update status based on dates"""
+        from datetime import date
+        if self.status != 'completed':
+            if self.due_date < date.today():
+                self.status = 'overdue'
+                self.save()

@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Obligation - CentenaryBank{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'obligations:obligation_list' %}">Obligations</a></li>
+            <li class="breadcrumb-item active">Delete Obligation</li>
+        </ol>
+    </nav>
+    <h1>Delete Obligation</h1>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Confirm Deletion</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <strong><i class="bi bi-exclamation-triangle"></i> Warning:</strong> 
+                    This action cannot be undone. The obligation record will be permanently deleted.
+                </div>
+
+                <div class="mb-4">
+                    <h6>You are about to delete the following obligation:</h6>
+                    <div class="card mt-3">
+                        <div class="card-body">
+                            <h5>{{ obligation.title }}</h5>
+                            <p class="text-muted">{{ obligation.description }}</p>
+                            
+                            <div class="row mt-3">
+                                <div class="col-md-3">
+                                    <strong>Category:</strong>
+                                    <p class="mb-0"><span class="badge bg-secondary">{{ obligation.get_category_display }}</span></p>
+                                </div>
+                                <div class="col-md-3">
+                                    <strong>Priority:</strong>
+                                    <p class="mb-0"><span class="badge {% if obligation.priority == 'high' %}bg-danger{% elif obligation.priority == 'medium' %}bg-warning{% else %}bg-secondary{% endif %}">
+                                        {{ obligation.get_priority_display }}
+                                    </span></p>
+                                </div>
+                                <div class="col-md-3">
+                                    <strong>Status:</strong>
+                                    <p class="mb-0"><span class="badge {% if obligation.status == 'completed' %}bg-success{% elif obligation.status == 'in-progress' %}bg-primary{% elif obligation.status == 'pending' %}bg-warning{% else %}bg-danger{% endif %}">
+                                        {{ obligation.get_status_display }}
+                                    </span></p>
+                                </div>
+                                <div class="col-md-3">
+                                    <strong>Due Date:</strong>
+                                    <p class="text-muted mb-0">{{ obligation.due_date }}</p>
+                                </div>
+                            </div>
+                            
+                            <div class="row mt-3">
+                                <div class="col-md-6">
+                                    <strong>Owner:</strong>
+                                    <p class="text-muted mb-0">{{ obligation.owner }}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>Assigned To:</strong>
+                                    <p class="text-muted mb-0">{{ obligation.assigned_to_list|length }} staff member(s)</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Yes, Delete Obligation
+                        </button>
+                        <a href="{% url 'obligations:obligation_list' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

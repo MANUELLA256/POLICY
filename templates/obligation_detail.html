@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ obligation.title }} - Obligation Detail - CentenaryBank{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'obligations:obligation_list' %}">Obligations</a></li>
+            <li class="breadcrumb-item active">{{ obligation.title }}</li>
+        </ol>
+    </nav>
+    <div class="d-flex justify-content-between align-items-start">
+        <div>
+            <h1>{{ obligation.title }}</h1>
+            <div class="d-flex gap-2 mt-2">
+                <span class="badge {% if obligation.status == 'completed' %}bg-success{% elif obligation.status == 'in-progress' %}bg-primary{% elif obligation.status == 'pending' %}bg-warning{% else %}bg-danger{% endif %}">
+                    {{ obligation.get_status_display }}
+                </span>
+                <span class="badge {% if obligation.priority == 'high' %}bg-danger{% elif obligation.priority == 'medium' %}bg-warning{% else %}bg-secondary{% endif %}">
+                    {{ obligation.get_priority_display }} Priority
+                </span>
+                <span class="badge {% if obligation.category == 'regulatory' %}bg-purple{% elif obligation.category == 'compliance' %}bg-primary{% elif obligation.category == 'internal' %}bg-success{% else %}bg-warning{% endif %}">
+                    {{ obligation.get_category_display }}
+                </span>
+            </div>
+        </div>
+        <div>
+            {% if obligation.status != 'completed' %}
+            <a href="{% url 'obligations:obligation_complete' obligation.id %}" class="btn btn-success me-2">
+                <i class="bi bi-check-circle"></i> Mark Complete
+            </a>
+            {% endif %}
+            <a href="{% url 'obligations:obligation_edit' obligation.id %}" class="btn btn-primary me-2">
+                <i class="bi bi-pencil"></i> Edit
+            </a>
+            <a href="{% url 'obligations:obligation_list' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back to List
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Description -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-file-text"></i> Description</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-0">{{ obligation.description }}</p>
+            </div>
+        </div>
+
+        <!-- Details -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> Obligation Details</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong><i class="bi bi-person"></i> Owner/Department:</strong>
+                        <p class="text-muted">{{ obligation.owner }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong><i class="bi bi-arrow-repeat"></i> Frequency:</strong>
+                        <p class="text-muted text-capitalize">{{ obligation.get_frequency_display }}</p>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <strong><i class="bi bi-calendar"></i> Due Date:</strong>
+                        <p class="text-muted {% if obligation.is_overdue %}text-danger{% endif %}">
+                            {{ obligation.due_date }}
+                            {% if obligation.is_overdue and obligation.status != 'completed' %}
+                            <br><span class="badge bg-danger">{{ obligation.days_until_due|stringformat:"d"|slice:"1:" }} days overdue</span>
+                            {% elif obligation.status != 'completed' %}
+                            <br><small class="text-muted">{{ obligation.days_until_due }} days remaining</small>
+                            {% endif %}
+                        </p>
+                    </div>
+                    {% if obligation.completed_date %}
+                    <div class="col-md-4">
+                        <strong><i class="bi bi-check-circle"></i> Completed Date:</strong>
+                        <p class="text-muted">{{ obligation.completed_date }}</p>
+                    </div>
+                    {% endif %}
+                    {% if obligation.next_due_date %}
+                    <div class="col-md-4">
+                        <strong><i class="bi bi-calendar-event"></i> Next Due Date:</strong>
+                        <p class="text-muted">{{ obligation.next_due_date }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <strong><i class="bi bi-people"></i> Assigned To:</strong>
+                    <div class="d-flex flex-wrap gap-2 mt-2">
+                        {% for person in obligation.assigned_to_list %}
+                        <span class="badge bg-secondary">{{ person }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                {% if obligation.evidence_list %}
+                <div class="mb-3">
+                    <strong><i class="bi bi-file-earmark-text"></i> Evidence Documents:</strong>
+                    <ul class="mt-2">
+                        {% for doc in obligation.evidence_list %}
+                        <li>{{ doc }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Related Policies -->
+        {% if obligation.related_policies.exists %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-link-45deg"></i> Related Policies</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    {% for policy in obligation.related_policies.all %}
+                    <a href="{% url 'policies:policy_detail' policy.id %}" class="list-group-item list-group-item-action">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>{{ policy.policy_number }}</strong> - {{ policy.policy_name }}
+                                <br><small class="text-muted">{{ policy.division }}</small>
+                            </div>
+                            <span class="badge {% if policy.status == 'active' %}bg-success{% elif policy.status == 'draft' %}bg-warning{% elif policy.status == 'under-review' %}bg-primary{% else %}bg-secondary{% endif %}">
+                                {{ policy.get_status_display }}
+                            </span>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Notes -->
+        {% if obligation.notes %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-sticky"></i> Notes</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-0" style="white-space: pre-wrap;">{{ obligation.notes }}</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Progress Card -->
+        <div class="card mb-4 {% if obligation.status == 'completed' %}border-success{% elif obligation.status == 'overdue' %}border-danger{% endif %}">
+            <div class="card-header {% if obligation.status == 'completed' %}bg-success text-white{% elif obligation.status == 'overdue' %}bg-danger text-white{% endif %}">
+                <h5 class="mb-0"><i class="bi bi-graph-up"></i> Progress</h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-3">
+                    <div class="display-4 {% if obligation.status == 'completed' %}text-success{% elif obligation.status == 'overdue' %}text-danger{% else %}text-primary{% endif %}">
+                        {{ obligation.completion_percentage }}%
+                    </div>
+                    <div class="progress" style="height: 10px;">
+                        <div class="progress-bar {% if obligation.status == 'completed' %}bg-success{% elif obligation.status == 'overdue' %}bg-danger{% else %}bg-primary{% endif %}" 
+                             style="width: {{ obligation.completion_percentage }}%"></div>
+                    </div>
+                </div>
+                <p class="text-center text-muted mb-0">
+                    {% if obligation.status == 'completed' %}
+                        <i class="bi bi-check-circle text-success"></i> Completed
+                    {% elif obligation.status == 'overdue' %}
+                        <i class="bi bi-exclamation-circle text-danger"></i> Overdue
+                    {% elif obligation.status == 'in-progress' %}
+                        <i class="bi bi-hourglass-split text-primary"></i> In Progress
+                    {% else %}
+                        <i class="bi bi-clock text-warning"></i> Pending
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+
+        <!-- Metadata Card -->
+        <div class="card bg-light">
+            <div class="card-body">
+                <h6 class="mb-3"><i class="bi bi-clock-history"></i> Record Information</h6>
+                <div class="small">
+                    <div class="mb-2">
+                        <strong>Created:</strong><br>
+                        <span class="text-muted">{{ obligation.created_at|date:"F d, Y g:i A" }}</span>
+                    </div>
+                    <div class="mb-2">
+                        <strong>Last Updated:</strong><br>
+                        <span class="text-muted">{{ obligation.updated_at|date:"F d, Y g:i A" }}</span>
+                    </div>
+                    <div>
+                        <strong>Reminders Sent:</strong><br>
+                        <span class="text-muted">{{ obligation.reminders_sent }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

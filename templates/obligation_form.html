@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ action }} Obligation - CentenaryBank{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'obligations:obligation_list' %}">Obligations</a></li>
+            <li class="breadcrumb-item active">{{ action }} Obligation</li>
+        </ol>
+    </nav>
+    <h1>{{ action}} Obligation</h1>
+    <p class="text-muted mb-0">Manage compliance and regulatory obligations</p>
+</div>
+
+<div class="row">
+    <div class="col-lg-9">
+        <div class="card">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">
+                        {{ form.non_field_errors }}
+                    </div>
+                    {% endif %}
+
+                    <!-- Title -->
+                    <div class="mb-3">
+                        <label for="{{ form.title.id_for_label }}" class="form-label">{{ form.title.label }} <span class="text-danger">*</span></label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                        <div class="invalid-feedback d-block">{{ form.title.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-3">
+                        <label for="{{ form.description.id_for_label }}" class="form-label">{{ form.description.label }} <span class="text-danger">*</span></label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                        <div class="invalid-feedback d-block">{{ form.description.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Category, Priority, Status -->
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="{{ form.category.id_for_label }}" class="form-label">{{ form.category.label }} <span class="text-danger">*</span></label>
+                            {{ form.category }}
+                            {% if form.category.errors %}
+                            <div class="invalid-feedback d-block">{{ form.category.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label for="{{ form.priority.id_for_label }}" class="form-label">{{ form.priority.label }} <span class="text-danger">*</span></label>
+                            {{ form.priority }}
+                            {% if form.priority.errors %}
+                            <div class="invalid-feedback d-block">{{ form.priority.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label for="{{ form.status.id_for_label }}" class="form-label">{{ form.status.label }} <span class="text-danger">*</span></label>
+                            {{ form.status }}
+                            {% if form.status.errors %}
+                            <div class="invalid-feedback d-block">{{ form.status.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Owner and Assigned To -->
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.owner.id_for_label }}" class="form-label">{{ form.owner.label }} <span class="text-danger">*</span></label>
+                            {{ form.owner }}
+                            {% if form.owner.errors %}
+                            <div class="invalid-feedback d-block">{{ form.owner.errors.0 }}</div>
+                            {% endif %}
+                            <div class="form-text">Department or person responsible</div>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.frequency.id_for_label }}" class="form-label">{{ form.frequency.label }} <span class="text-danger">*</span></label>
+                            {{ form.frequency }}
+                            {% if form.frequency.errors %}
+                            <div class="invalid-feedback d-block">{{ form.frequency.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Assigned To -->
+                    <div class="mb-3">
+                        <label for="{{ form.assigned_to.id_for_label }}" class="form-label">{{ form.assigned_to.label }} <span class="text-danger">*</span></label>
+                        {{ form.assigned_to }}
+                        {% if form.assigned_to.errors %}
+                        <div class="invalid-feedback d-block">{{ form.assigned_to.errors.0 }}</div>
+                        {% endif %}
+                        {% if form.assigned_to.help_text %}
+                        <div class="form-text">{{ form.assigned_to.help_text }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Dates -->
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="{{ form.due_date.id_for_label }}" class="form-label">{{ form.due_date.label }} <span class="text-danger">*</span></label>
+                            {{ form.due_date }}
+                            {% if form.due_date.errors %}
+                            <div class="invalid-feedback d-block">{{ form.due_date.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label for="{{ form.completed_date.id_for_label }}" class="form-label">{{ form.completed_date.label }}</label>
+                            {{ form.completed_date }}
+                            {% if form.completed_date.errors %}
+                            <div class="invalid-feedback d-block">{{ form.completed_date.errors.0 }}</div>
+                            {% endif %}
+                            <div class="form-text">Only if completed</div>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label for="{{ form.next_due_date.id_for_label }}" class="form-label">{{ form.next_due_date.label }}</label>
+                            {{ form.next_due_date }}
+                            {% if form.next_due_date.errors %}
+                            <div class="invalid-feedback d-block">{{ form.next_due_date.errors.0 }}</div>
+                            {% endif %}
+                            <div class="form-text">For recurring obligations</div>
+                        </div>
+                    </div>
+
+                    <!-- Related Policies -->
+                    <div class="mb-3">
+                        <label class="form-label">{{ form.related_policies.label }}</label>
+                        <div class="border rounded p-3" style="max-height: 200px; overflow-y: auto;">
+                            {{ form.related_policies }}
+                        </div>
+                        {% if form.related_policies.errors %}
+                        <div class="invalid-feedback d-block">{{ form.related_policies.errors.0 }}</div>
+                        {% endif %}
+                        <div class="form-text">Select all related policies</div>
+                    </div>
+
+                    <!-- Evidence -->
+                    <div class="mb-3">
+                        <label for="{{ form.evidence.id_for_label }}" class="form-label">{{ form.evidence.label }}</label>
+                        {{ form.evidence }}
+                        {% if form.evidence.errors %}
+                        <div class="invalid-feedback d-block">{{ form.evidence.errors.0 }}</div>
+                        {% endif %}
+                        {% if form.evidence.help_text %}
+                        <div class="form-text">{{ form.evidence.help_text }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Notes -->
+                    <div class="mb-3">
+                        <label for="{{ form.notes.id_for_label }}" class="form-label">{{ form.notes.label }}</label>
+                        {{ form.notes }}
+                        {% if form.notes.errors %}
+                        <div class="invalid-feedback d-block">{{ form.notes.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> {{ action }} Obligation
+                        </button>
+                        <a href="{% url 'obligations:obligation_list' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h5 class="card-title mb-3">
+                    <i class="bi bi-info-circle text-primary"></i> Guidelines
+                </h5>
+                <div class="small">
+                    <p><strong>Obligation Categories:</strong></p>
+                    <ul class="mb-3">
+                        <li><strong>Regulatory:</strong> Required by regulators</li>
+                        <li><strong>Compliance:</strong> Internal compliance rules</li>
+                        <li><strong>Internal:</strong> Company policies</li>
+                        <li><strong>Legal:</strong> Legal requirements</li>
+                    </ul>
+
+                    <p><strong>Priority Levels:</strong></p>
+                    <ul class="mb-3">
+                        <li><strong>High:</strong> Critical, immediate attention</li>
+                        <li><strong>Medium:</strong> Important, scheduled</li>
+                        <li><strong>Low:</strong> Routine, low risk</li>
+                    </ul>
+
+                    <div class="alert alert-info mb-0">
+                        <i class="bi bi-lightbulb"></i> <strong>Tip:</strong> Link obligations to related policies for better tracking.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
