@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+
+{% block title %}Complete Attestation - ConfirmBank{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'attestations:attestation_list' %}">Attestations</a></li>
+            <li class="breadcrumb-item active">Complete Attestation</li>
+        </ol>
+    </nav>
+    <h1>Complete Attestation</h1>
+    <p class="text-muted mb-0">Review and acknowledge the policy</p>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Policy Information -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-file-text"></i> Policy Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Policy Number:</strong>
+                        <p class="text-muted">{{ attestation.policy.policy_number }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Policy Name:</strong>
+                        <p class="text-muted">{{ attestation.policy.policy_name }}</p>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Division:</strong>
+                        <p class="text-muted">{{ attestation.policy.division }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Effective Date:</strong>
+                        <p class="text-muted">{{ attestation.policy.effective_date }}</p>
+                    </div>
+                </div>
+                {% if attestation.policy.document %}
+                <div class="alert alert-info">
+                    <i class="bi bi-file-earmark-pdf"></i> 
+                    <strong>Policy Document Available:</strong> 
+                    <a href="{{ attestation.policy.document.url }}" target="_blank" class="alert-link">
+                        View Document <i class="bi bi-box-arrow-up-right"></i>
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Attestation Details -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-calendar"></i> Attestation Details</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <strong>Assigned Date:</strong>
+                        <p class="text-muted">{{ attestation.assigned_date }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <strong>Due Date:</strong>
+                        <p class="text-muted {% if attestation.is_overdue %}text-danger{% endif %}">
+                            {{ attestation.due_date }}
+                            {% if attestation.is_overdue %}
+                            <span class="badge bg-danger">OVERDUE</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-4">
+                        <strong>Days Until Due:</strong>
+                        <p class="text-muted">
+                            {% if attestation.days_until_due < 0 %}
+                                <span class="text-danger">{{ attestation.days_until_due|stringformat:"d"|slice:"1:" }} days overdue</span>
+                            {% elif attestation.days_until_due == 0 %}
+                                <span class="text-warning">Due today</span>
+                            {% else %}
+                                {{ attestation.days_until_due }} days remaining
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <strong>Staff Member:</strong>
+                        <p class="text-muted">{{ attestation.staff_member.name }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Department:</strong>
+                        <p class="text-muted">{{ attestation.staff_member.department }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Acknowledgment Form -->
+        <div class="card border-success">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-check-circle"></i> Acknowledgment</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">
+                        {{ form.non_field_errors }}
+                    </div>
+                    {% endif %}
+
+                    <div class="alert alert-warning">
+                        <strong><i class="bi bi-exclamation-triangle"></i> Important:</strong> 
+                        Please ensure you have read and understood the policy before acknowledging.
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.comments.id_for_label }}" class="form-label">Comments (Optional)</label>
+                        <textarea name="{{ form.comments.name }}" id="{{ form.comments.id_for_label }}" class="form-control {% if form.comments.errors %}is-invalid{% endif %}" rows="4" placeholder="Add any comments or notes about this policy...">{{ form.comments.value|default:'' }}</textarea>
+                        {% if form.comments.errors %}
+                        <div class="invalid-feedback">{{ form.comments.errors.0 }}</div>
+                        {% endif %}
+                        <div class="form-text">Optional feedback or questions about the policy</div>
+                    </div>
+
+                    <div class="form-check mb-4">
+                        <input type="checkbox" name="{{ form.acknowledged.name }}" id="{{ form.acknowledged.id_for_label }}" class="form-check-input {% if form.acknowledged.errors %}is-invalid{% endif %}" required>
+                        <label class="form-check-label" for="{{ form.acknowledged.id_for_label }}">
+                            I confirm that I have read, understood, and agree to comply with <strong>{{ attestation.policy.policy_name }}</strong>
+                        </label>
+                        {% if form.acknowledged.errors %}
+                        <div class="invalid-feedback">{{ form.acknowledged.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle"></i> Submit Acknowledgment
+                        </button>
+                        <a href="{% url 'attestations:attestation_list' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card bg-light mb-3">
+            <div class="card-body">
+                <h5 class="card-title mb-3">
+                    <i class="bi bi-shield-check text-success"></i> About Attestations
+                </h5>
+                <div class="small">
+                    <p><strong>What is an attestation?</strong></p>
+                    <p>An attestation is your formal acknowledgment that you have read, understood, and agree to comply with a policy.</p>
+                    
+                    <p class="mt-3"><strong>Your Responsibilities:</strong></p>
+                    <ul class="mb-0">
+                        <li>Review the policy thoroughly</li>
+                        <li>Understand all requirements</li>
+                        <li>Ask questions if anything is unclear</li>
+                        <li>Acknowledge only when ready</li>
+                        <li>Comply with the policy requirements</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-info">
+            <div class="card-body">
+                <h6 class="text-info"><i class="bi bi-question-circle"></i> Need Help?</h6>
+                <p class="small mb-0">If you have questions about this policy or need clarification, please contact the Compliance Department before acknowledging.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

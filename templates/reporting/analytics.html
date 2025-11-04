@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Analytics - CentenaryBank{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">📊 System Analytics</h1>
+            <p class="text-muted">Performance insights and metrics overview</p>
+        </div>
+        <a href="{% url 'reporting:dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Back to Reports
+        </a>
+    </div>
+
+    <!-- Policy Overview -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white border-0 py-3">
+            <h5 class="mb-0"><i class="bi bi-file-text me-2"></i>Policy Overview</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <div class="text-center p-3 bg-light rounded">
+                        <small class="text-muted text-uppercase d-block">Total Policies</small>
+                        <h2 class="mb-0 mt-2 text-primary">{{ total_policies }}</h2>
+                        <small class="text-muted">All registered policies</small>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="text-center p-3 bg-light rounded">
+                        <small class="text-muted text-uppercase d-block">Active Policies</small>
+                        <h2 class="mb-0 mt-2 text-success">{{ active_policies }}</h2>
+                        <small class="text-muted">Currently active</small>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="text-center p-3 bg-light rounded">
+                        <small class="text-muted text-uppercase d-block">Expiring Soon</small>
+                        <h2 class="mb-0 mt-2 text-warning">{{ expiring_soon }}</h2>
+                        <small class="text-muted">Within 90 days</small>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="text-center p-3 bg-light rounded">
+                        <small class="text-muted text-uppercase d-block">Policy Rate</small>
+                        <h2 class="mb-0 mt-2 text-info">
+                            {% if total_policies > 0 %}
+                            {{ active_policies|add:"0"|floatformat:0|default:0 }}{% widthratio active_policies total_policies 100 %}%
+                            {% else %}
+                            0%
+                            {% endif %}
+                        </h2>
+                        <small class="text-muted">Active/Total ratio</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attestation Metrics -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white border-0 py-3">
+            <h5 class="mb-0"><i class="bi bi-check-square me-2"></i>Attestation Metrics</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <div class="text-center p-3 bg-light rounded">
+                        <small class="text-muted text-uppercase d-block">Total Attestations</small>
+                        <h2 class="mb-0 mt-2 text-primary">{{ total_attestations }}</h2>
+                        <div class="progress mt-2" style="height: 5px;">
+                            <div class="progress-bar bg-primary" style="width: 100%"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="text-center p-3 bg-light rounded">
+                        <small class="text-muted text-uppercase d-block">Completed</small>
+                        <h2 class="mb-0 mt-2 text-success">{{ completed_attestations }}</h2>
+                        {% if total_attestations > 0 %}
+                        <div class="progress mt-2" style="height: 5px;">
+                            <div class="progress-bar bg-success" style="width: {% widthratio completed_attestations total_attestations 100 %}%"></div>
+                        </div>
+                        <small class="text-muted">{% widthratio completed_attestations total_attestations 100 %}%</small>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="text-center p-3 bg-light rounded">
+                        <small class="text-muted text-uppercase d-block">Pending</small>
+                        <h2 class="mb-0 mt-2 text-warning">{{ pending_attestations }}</h2>
+                        {% if total_attestations > 0 %}
+                        <div class="progress mt-2" style="height: 5px;">
+                            <div class="progress-bar bg-warning" style="width: {% widthratio pending_attestations total_attestations 100 %}%"></div>
+                        </div>
+                        <small class="text-muted">{% widthratio pending_attestations total_attestations 100 %}%</small>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="text-center p-3 bg-light rounded">
+                        <small class="text-muted text-uppercase d-block">Completion Rate</small>
+                        <h2 class="mb-0 mt-2 text-info">
+                            {% if total_attestations > 0 %}
+                            {% widthratio completed_attestations total_attestations 100 %}%
+                            {% else %}
+                            0%
+                            {% endif %}
+                        </h2>
+                        <small class="text-muted">Overall progress</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Obligation Compliance -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white border-0 py-3">
+            <h5 class="mb-0"><i class="bi bi-clipboard-check me-2"></i>Obligation Compliance</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <div class="text-center p-3 bg-light rounded">
+                        <small class="text-muted text-uppercase d-block">Total Obligations</small>
+                        <h2 class="mb-0 mt-2 text-primary">{{ total_obligations }}</h2>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="text-center p-3 bg-light rounded">
+                        <small class="text-muted text-uppercase d-block">Completed</small>
+                        <h2 class="mb-0 mt-2 text-success">{{ completed_obligations }}</h2>
+                        <span class="badge bg-success mt-2">On Track</span>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="text-center p-3 bg-light rounded">
+                        <small class="text-muted text-uppercase d-block">Overdue</small>
+                        <h2 class="mb-0 mt-2 text-danger">{{ overdue_obligations }}</h2>
+                        <span class="badge bg-danger mt-2">Requires Attention</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Policies by Division -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 py-3">
+            <h5 class="mb-0"><i class="bi bi-building me-2"></i>Policies by Division</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Division</th>
+                            <th class="text-center">Number of Policies</th>
+                            <th style="width: 40%;">Distribution</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in policies_by_division %}
+                        <tr>
+                            <td>{{ item.division }}</td>
+                            <td class="text-center">
+                                <span class="badge bg-primary">{{ item.count }}</span>
+                            </td>
+                            <td>
+                                {% if total_policies > 0 %}
+                                <div class="d-flex align-items-center">
+                                    <div class="progress flex-grow-1 me-2" style="height: 20px;">
+                                        <div class="progress-bar" style="width: {% widthratio item.count total_policies 100 %}%">
+                                            {% widthratio item.count total_policies 100 %}%
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

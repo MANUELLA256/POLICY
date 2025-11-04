@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Generate Report - CentenaryBank{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">📄 Generate New Report</h1>
+            <p class="text-muted">Create custom reports with various filters and formats</p>
+        </div>
+        <a href="{% url 'reporting:dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Back to Reports
+        </a>
+    </div>
+
+    {% if messages %}
+    <div class="mb-4">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="mb-0">Report Configuration</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{% url 'reporting:generate' %}">
+                        {% csrf_token %}
+                        
+                        <div class="mb-4">
+                            <label for="report_type" class="form-label fw-bold">Report Type <span class="text-danger">*</span></label>
+                            <select name="report_type" id="report_type" class="form-select" required>
+                                <option value="">-- Select Report Type --</option>
+                                {% for value, label in report_types %}
+                                <option value="{{ value }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="format" class="form-label fw-bold">Export Format <span class="text-danger">*</span></label>
+                            <select name="format" id="format" class="form-select" required>
+                                {% for value, label in format_types %}
+                                <option value="{{ value }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            <small class="text-muted">Choose the format for your report export</small>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label for="date_from" class="form-label fw-bold">Date From</label>
+                                <input type="date" name="date_from" id="date_from" class="form-control">
+                                <small class="text-muted">Optional: Filter by start date</small>
+                            </div>
+
+                            <div class="col-md-6 mb-4">
+                                <label for="date_to" class="form-label fw-bold">Date To</label>
+                                <input type="date" name="date_to" id="date_to" class="form-control">
+                                <small class="text-muted">Optional: Filter by end date</small>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="division" class="form-label fw-bold">Division Filter</label>
+                            <select name="division" id="division" class="form-select">
+                                <option value="">-- All Divisions --</option>
+                                {% for value, label in divisions %}
+                                <option value="{{ value }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            <small class="text-muted">Optional: Filter by specific division</small>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-file-earmark-arrow-down me-2"></i>Generate Report
+                            </button>
+                            <a href="{% url 'reporting:dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm bg-light">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Available Report Types</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <strong class="text-primary">Policy Reports:</strong>
+                        <ul class="small mt-2">
+                            <li>Policy Expiry Report</li>
+                            <li>Policy Acknowledgment Report</li>
+                            <li>Policy Status Report</li>
+                        </ul>
+                    </div>
+
+                    <div class="mb-3">
+                        <strong class="text-success">Attestation Reports:</strong>
+                        <ul class="small mt-2">
+                            <li>Attestation Completion Report</li>
+                            <li>Pending Attestations Report</li>
+                        </ul>
+                    </div>
+
+                    <div class="mb-3">
+                        <strong class="text-warning">Obligation Reports:</strong>
+                        <ul class="small mt-2">
+                            <li>Obligation Compliance Report</li>
+                            <li>Obligation Deadline Report</li>
+                        </ul>
+                    </div>
+
+                    <div class="mb-0">
+                        <strong class="text-info">System Reports:</strong>
+                        <ul class="small mt-2">
+                            <li>Comprehensive System Report</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mt-3">
+                <div class="card-body">
+                    <h6 class="mb-3"><i class="bi bi-lightbulb me-2 text-warning"></i>Tips</h6>
+                    <ul class="small mb-0">
+                        <li class="mb-2">Use date filters for time-based reports</li>
+                        <li class="mb-2">PDF format is best for formal reports</li>
+                        <li class="mb-2">Excel format allows data manipulation</li>
+                        <li>CSV format is ideal for data imports</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

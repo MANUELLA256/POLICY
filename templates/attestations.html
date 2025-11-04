@@ -1,0 +1,319 @@
+{% extends 'base.html' %}
+
+{% block title %}Attestations - ConfirmBank{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1>Attestations</h1>
+        <p class="text-muted mb-0">Track policy acknowledgments and staff compliance</p>
+    </div>
+    <div>
+        <a href="{% url 'attestations:staff_member_list' %}" class="btn btn-outline-secondary me-2">
+            <i class="bi bi-people"></i> Manage Staff
+        </a>
+        <a href="{% url 'attestations:attestation_bulk_assign' %}" class="btn btn-outline-primary me-2">
+            <i class="bi bi-people-fill"></i> Bulk Assign
+        </a>
+        <a href="{% url 'attestations:attestation_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Assign Policy
+        </a>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-check-square text-primary me-2"></i>
+                    <small class="text-muted">Total Attestations</small>
+                </div>
+                <h4 class="text-primary">{{ total_attestations }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md">
+        <div class="card border-success bg-success bg-opacity-10">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-check-circle text-success me-2"></i>
+                    <small class="text-muted">Completed</small>
+                </div>
+                <h4 class="text-success">{{ completed_attestations }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md">
+        <div class="card border-warning bg-warning bg-opacity-10">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-clock text-warning me-2"></i>
+                    <small class="text-muted">Pending</small>
+                </div>
+                <h4 class="text-warning">{{ pending_attestations }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md">
+        <div class="card border-danger bg-danger bg-opacity-10">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-exclamation-circle text-danger me-2"></i>
+                    <small class="text-muted">Overdue</small>
+                </div>
+                <h4 class="text-danger">{{ overdue_attestations }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-graph-up text-purple me-2"></i>
+                    <small class="text-muted">Completion Rate</small>
+                </div>
+                <h4 class="text-purple">{{ completion_rate }}%</h4>
+                <div class="progress mt-2" style="height: 8px;">
+                    <div class="progress-bar bg-purple" style="width: {{ completion_rate }}%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabs -->
+<ul class="nav nav-tabs mb-3" role="tablist">
+    <li class="nav-item">
+        <a class="nav-link active" data-bs-toggle="tab" href="#attestations">Attestations</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" data-bs-toggle="tab" href="#certificates">Certificates</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" data-bs-toggle="tab" href="#staff">Staff Overview</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" data-bs-toggle="tab" href="#analytics">Analytics</a>
+    </li>
+</ul>
+
+<div class="tab-content">
+    <!-- Attestations Tab -->
+    <div class="tab-pane fade show active" id="attestations">
+        <!-- Filters -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <div class="col-md-8">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-search"></i></span>
+                            <input type="text" name="search" class="form-control" placeholder="Search by policy or staff name..." value="{{ search_query }}">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <select name="status" class="form-select">
+                            <option value="">All Statuses</option>
+                            <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
+                            <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                            <option value="overdue" {% if status_filter == 'overdue' %}selected{% endif %}>Overdue</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">Filter</button>
+                        <a href="{% url 'attestations:attestation_list' %}" class="btn btn-outline-secondary">Clear</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Attestations Table -->
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Policy</th>
+                            <th>Staff Member</th>
+                            <th>Status</th>
+                            <th>Assigned Date</th>
+                            <th>Due Date</th>
+                            <th>Completed Date</th>
+                            <th>Reminders</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for attestation in attestations %}
+                        <tr>
+                            <td>{{ attestation.policy.policy_name }}</td>
+                            <td>{{ attestation.staff_member.name }}</td>
+                            <td>
+                                <span class="badge {% if attestation.status == 'completed' %}bg-success{% elif attestation.status == 'pending' %}bg-warning{% else %}bg-danger{% endif %}">
+                                    {% if attestation.status == 'completed' %}<i class="bi bi-check-circle me-1"></i>{% elif attestation.status == 'pending' %}<i class="bi bi-clock me-1"></i>{% else %}<i class="bi bi-exclamation-circle me-1"></i>{% endif %}
+                                    {{ attestation.get_status_display }}
+                                </span>
+                            </td>
+                            <td>{{ attestation.assigned_date }}</td>
+                            <td>{{ attestation.due_date }}</td>
+                            <td>{{ attestation.completed_date|default:"-" }}</td>
+                            <td>{{ attestation.reminders_sent }}</td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    {% if attestation.status == 'completed' %}
+                                    <button class="btn btn-sm btn-outline-primary" disabled>
+                                        <i class="bi bi-check-circle"></i> Completed
+                                    </button>
+                                    {% else %}
+                                    <a href="{% url 'attestations:attestation_edit' attestation.id %}" class="btn btn-sm btn-outline-primary" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    {% endif %}
+                                    <a href="{% url 'attestations:attestation_delete' attestation.id %}" class="btn btn-sm btn-outline-danger" title="Delete">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-4">No attestations found</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Certificates Tab -->
+    <div class="tab-pane fade" id="certificates">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="mb-4">Attestation Certificates</h5>
+                {% for cert in certificates %}
+                <div class="card mb-3 border-primary" style="background: linear-gradient(135deg, #eff6ff 0%, #f3e8ff 100%);">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="flex-fill">
+                                <div class="d-flex align-items-center gap-3 mb-3">
+                                    <i class="bi bi-award text-primary fs-2"></i>
+                                    <div>
+                                        <h6 class="mb-0">{{ cert.attestation.policy.title }}</h6>
+                                        <small class="text-muted">Version {{ cert.policy_version }}</small>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <small class="text-muted">Staff Member</small>
+                                        <div>{{ cert.attestation.staff_member.name }}</div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <small class="text-muted">Completed Date</small>
+                                        <div>{{ cert.attestation.completed_date }}</div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <small class="text-muted">Issued Date</small>
+                                        <div>{{ cert.issued_date }}</div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <small class="text-muted">Expiry Date</small>
+                                        <div>{{ cert.expiry_date|default:"No expiry" }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-download"></i> Download
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-muted text-center">No certificates issued yet</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Staff Overview Tab -->
+    <div class="tab-pane fade" id="staff">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="mb-4">Staff Attestation Overview</h5>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Staff Member</th>
+                                <th>Department</th>
+                                <th>Total Assigned</th>
+                                <th>Completed</th>
+                                <th>Pending</th>
+                                <th>Overdue</th>
+                                <th>Completion Rate</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for stat in staff_stats %}
+                            <tr>
+                                <td>
+                                    <div>{{ stat.staff.name }}</div>
+                                    <small class="text-muted">{{ stat.staff.email }}</small>
+                                </td>
+                                <td>{{ stat.staff.get_department_display }}</td>
+                                <td>{{ stat.total }}</td>
+                                <td><span class="badge bg-success">{{ stat.completed }}</span></td>
+                                <td><span class="badge bg-warning">{{ stat.pending }}</span></td>
+                                <td><span class="badge bg-danger">{{ stat.overdue }}</span></td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="progress flex-fill" style="width: 100px; height: 8px;">
+                                            <div class="progress-bar" style="width: {{ stat.rate }}%"></div>
+                                        </div>
+                                        <small>{{ stat.rate }}%</small>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analytics Tab -->
+    <div class="tab-pane fade" id="analytics">
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="mb-4">Attestations by Policy</h5>
+                        {% for stat in policy_stats %}
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>{{ stat.policy.title }}</span>
+                                    <span class="text-muted">{{ stat.completed }}/{{ stat.total }}</span>
+                                </div>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar" style="width: {{ stat.rate }}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .text-purple { color: #8b5cf6; }
+    .bg-purple { background-color: #8b5cf6; }
+</style>
+{% endblock %}

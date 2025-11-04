@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Staff Member - ConfirmBank{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'attestations:attestation_list' %}">Attestations</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'attestations:staff_member_list' %}">Staff</a></li>
+            <li class="breadcrumb-item active">Delete Staff Member</li>
+        </ol>
+    </nav>
+    <h1>Delete Staff Member</h1>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Confirm Deletion</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <strong><i class="bi bi-exclamation-triangle"></i> Warning:</strong> 
+                    This action cannot be undone. Deleting this staff member will also delete all their attestation records.
+                </div>
+
+                <div class="mb-4">
+                    <h6>You are about to delete:</h6>
+                    <div class="card mt-3">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <strong>Name:</strong>
+                                    <p class="text-muted mb-0">{{ staff.name }}</p>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <strong>Email:</strong>
+                                    <p class="text-muted mb-0">{{ staff.email }}</p>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <strong>Department:</strong>
+                                    <p class="text-muted mb-0">{{ staff.get_department_display }}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>Role:</strong>
+                                    <p class="text-muted mb-0">{{ staff.role }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Yes, Delete Staff Member
+                        </button>
+                        <a href="{% url 'attestations:staff_member_list' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

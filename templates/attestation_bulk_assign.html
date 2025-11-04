@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+
+{% block title %}Bulk Assign Attestations - ConfirmBank{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'attestations:attestation_list' %}">Attestations</a></li>
+            <li class="breadcrumb-item active">Bulk Assign</li>
+        </ol>
+    </nav>
+    <h1>Bulk Assign Policy</h1>
+    <p class="text-muted mb-0">Assign a policy to multiple staff members at once</p>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="post" id="bulkAssignForm">
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">
+                        {{ form.non_field_errors }}
+                    </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label for="{{ form.policy.id_for_label }}" class="form-label">Policy <span class="text-danger">*</span></label>
+                        <select name="{{ form.policy.name }}" id="{{ form.policy.id_for_label }}" class="form-select {% if form.policy.errors %}is-invalid{% endif %}" required>
+                            <option value="">Select a policy...</option>
+                            {% for policy in form.fields.policy.queryset %}
+                            <option value="{{ policy.id }}" {% if form.policy.value == policy.id|stringformat:"s" %}selected{% endif %}>
+                                {{ policy.policy_number }} - {{ policy.policy_name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        {% if form.policy.errors %}
+                        <div class="invalid-feedback">{{ form.policy.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.department_filter.id_for_label }}" class="form-label">Filter by Department</label>
+                        <select name="{{ form.department_filter.name }}" id="{{ form.department_filter.id_for_label }}" class="form-select">
+                            <option value="">All Departments</option>
+                            {% for value, label in form.fields.department_filter.choices %}
+                            {% if value %}
+                            <option value="{{ value }}" {% if form.department_filter.value == value %}selected{% endif %}>{{ label }}</option>
+                            {% endif %}
+                            {% endfor %}
+                        </select>
+                        <div class="form-text">Filter the staff list by department before selecting</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.staff_members.id_for_label }}" class="form-label">Staff Members <span class="text-danger">*</span></label>
+                        <select name="{{ form.staff_members.name }}" id="{{ form.staff_members.id_for_label }}" class="form-select {% if form.staff_members.errors %}is-invalid{% endif %}" multiple size="10" required>
+                            {% for staff in form.fields.staff_members.queryset %}
+                            <option value="{{ staff.id }}" {% if staff.id|stringformat:"s" in form.staff_members.value %}selected{% endif %}>
+                                {{ staff.name }} - {{ staff.department }} ({{ staff.email }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                        {% if form.staff_members.errors %}
+                        <div class="invalid-feedback">{{ form.staff_members.errors.0 }}</div>
+                        {% endif %}
+                        <div class="form-text">Hold Ctrl (or Cmd on Mac) to select multiple staff members</div>
+                    </div>
+
+                    <div class="d-flex gap-2 mb-3">
+                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="selectAll()">Select All</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="deselectAll()">Deselect All</button>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.assigned_date.id_for_label }}" class="form-label">Assigned Date <span class="text-danger">*</span></label>
+                            <input type="date" name="{{ form.assigned_date.name }}" id="{{ form.assigned_date.id_for_label }}" class="form-control {% if form.assigned_date.errors %}is-invalid{% endif %}" value="{{ form.assigned_date.value|default:'' }}" required>
+                            {% if form.assigned_date.errors %}
+                            <div class="invalid-feedback">{{ form.assigned_date.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.due_date.id_for_label }}" class="form-label">Due Date <span class="text-danger">*</span></label>
+                            <input type="date" name="{{ form.due_date.name }}" id="{{ form.due_date.id_for_label }}" class="form-control {% if form.due_date.errors %}is-invalid{% endif %}" value="{{ form.due_date.value|default:'' }}" required>
+                            {% if form.due_date.errors %}
+                            <div class="invalid-feedback">{{ form.due_date.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-people-fill"></i> Assign to Selected Staff
+                        </button>
+                        <a href="{% url 'attestations:attestation_list' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h5 class="card-title mb-3">
+                    <i class="bi bi-lightning text-warning"></i> Bulk Assignment
+                </h5>
+                <div class="small">
+                    <p><strong>Efficiency at Scale:</strong></p>
+                    <p>Bulk assignment allows you to assign the same policy to multiple staff members simultaneously, saving time and ensuring consistent compliance tracking.</p>
+                    
+                    <p class="mt-3"><strong>How it works:</strong></p>
+                    <ul class="mb-0">
+                        <li>Select one policy</li>
+                        <li>Optionally filter by department</li>
+                        <li>Select multiple staff members</li>
+                        <li>Set common dates for all</li>
+                        <li>All selected staff will receive the attestation</li>
+                    </ul>
+
+                    <div class="alert alert-info mt-3 mb-0">
+                        <i class="bi bi-info-circle"></i> <strong>Tip:</strong> Existing attestations for the same policy and staff member will be skipped to avoid duplicates.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function selectAll() {
+    const select = document.getElementById('{{ form.staff_members.id_for_label }}');
+    for (let i = 0; i < select.options.length; i++) {
+        select.options[i].selected = true;
+    }
+}
+
+function deselectAll() {
+    const select = document.getElementById('{{ form.staff_members.id_for_label }}');
+    for (let i = 0; i < select.options.length; i++) {
+        select.options[i].selected = false;
+    }
+}
+
+// Department filter functionality
+document.getElementById('{{ form.department_filter.id_for_label }}').addEventListener('change', function() {
+    const form = document.getElementById('bulkAssignForm');
+    const url = new URL(window.location.href);
+    url.searchParams.set('department', this.value);
+    window.location.href = url.toString();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,354 @@
+{% extends 'base.html' %}
+
+{% block title %}Obligations - CentenaryBank{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1>Obligations</h1>
+        <p class="text-muted mb-0">Manage regulatory and compliance obligations</p>
+    </div>
+    <div>
+        <button class="btn btn-outline-secondary me-2">
+            <i class="bi bi-download"></i> Export Report
+        </button>
+        <button class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> New Obligation
+        </button>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-clipboard-check text-purple me-2"></i>
+                    <small class="text-muted">Total</small>
+                </div>
+                <h4 class="text-purple">{{ total_obligations }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md">
+        <div class="card border-success bg-success bg-opacity-10">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-check-circle text-success me-2"></i>
+                    <small class="text-muted">Completed</small>
+                </div>
+                <h4 class="text-success">{{ completed_obligations }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md">
+        <div class="card border-primary bg-primary bg-opacity-10">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-arrow-up text-primary me-2"></i>
+                    <small class="text-muted">In Progress</small>
+                </div>
+                <h4 class="text-primary">{{ in_progress_obligations }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md">
+        <div class="card border-warning bg-warning bg-opacity-10">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-clock text-warning me-2"></i>
+                    <small class="text-muted">Upcoming</small>
+                </div>
+                <h4 class="text-warning">{{ upcoming_count }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md">
+        <div class="card border-danger bg-danger bg-opacity-10">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-exclamation-circle text-danger me-2"></i>
+                    <small class="text-muted">Overdue</small>
+                </div>
+                <h4 class="text-danger">{{ overdue_obligations }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-graph-up text-purple me-2"></i>
+                    <small class="text-muted">Compliance</small>
+                </div>
+                <h4 class="text-purple">{{ compliance_rate }}%</h4>
+                <div class="progress mt-2" style="height: 8px;">
+                    <div class="progress-bar bg-purple" style="width: {{ compliance_rate }}%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabs -->
+<ul class="nav nav-tabs mb-3" role="tablist">
+    <li class="nav-item">
+        <a class="nav-link active" data-bs-toggle="tab" href="#all-obligations">All Obligations</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" data-bs-toggle="tab" href="#upcoming">Upcoming</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" data-bs-toggle="tab" href="#reports">Reports</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" data-bs-toggle="tab" href="#analytics">Analytics</a>
+    </li>
+</ul>
+
+<div class="tab-content">
+    <!-- All Obligations Tab -->
+    <div class="tab-pane fade show active" id="all-obligations">
+        <!-- Filters -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <div class="col-md-3">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-search"></i></span>
+                            <input type="text" name="search" class="form-control" placeholder="Search..." value="{{ search_query }}">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <select name="status" class="form-select">
+                            <option value="">All Statuses</option>
+                            {% for code, name in statuses %}
+                            <option value="{{ code }}" {% if status_filter == code %}selected{% endif %}>{{ name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select name="category" class="form-select">
+                            <option value="">All Categories</option>
+                            {% for code, name in categories %}
+                            <option value="{{ code }}" {% if category_filter == code %}selected{% endif %}>{{ name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select name="priority" class="form-select">
+                            <option value="">All Priorities</option>
+                            {% for code, name in priorities %}
+                            <option value="{{ code }}" {% if priority_filter == code %}selected{% endif %}>{{ name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">Filter</button>
+                        <a href="{% url 'obligations:obligation_list' %}" class="btn btn-outline-secondary">Clear</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Obligations List -->
+        {% for obligation in obligations %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div class="flex-fill">
+                        <div class="d-flex gap-2 mb-2">
+                            <h5 class="mb-0">{{ obligation.title }}</h5>
+                            <span class="badge {% if obligation.status == 'completed' %}bg-success{% elif obligation.status == 'in-progress' %}bg-primary{% elif obligation.status == 'pending' %}bg-warning{% else %}bg-danger{% endif %}">
+                                {{ obligation.get_status_display }}
+                            </span>
+                            <span class="badge {% if obligation.priority == 'high' %}bg-danger{% elif obligation.priority == 'medium' %}bg-warning{% else %}bg-secondary{% endif %}">
+                                {{ obligation.get_priority_display }} priority
+                            </span>
+                            <span class="badge {% if obligation.category == 'regulatory' %}bg-purple{% elif obligation.category == 'compliance' %}bg-primary{% elif obligation.category == 'internal' %}bg-success{% else %}bg-warning{% endif %}">
+                                {{ obligation.get_category_display }}
+                            </span>
+                        </div>
+                        <p class="text-muted mb-3">{{ obligation.description }}</p>
+                        <div class="row text-sm">
+                            <div class="col-md-3">
+                                <small class="text-muted">Owner</small>
+                                <div>{{ obligation.owner }}</div>
+                            </div>
+                            <div class="col-md-3">
+                                <small class="text-muted">Due Date</small>
+                                <div class="{% if obligation.status == 'overdue' %}text-danger{% endif %}">{{ obligation.due_date }}</div>
+                            </div>
+                            <div class="col-md-3">
+                                <small class="text-muted">Frequency</small>
+                                <div class="text-capitalize">{{ obligation.get_frequency_display }}</div>
+                            </div>
+                            <div class="col-md-3">
+                                <small class="text-muted">Assigned To</small>
+                                <div>{{ obligation.assigned_to_list|length }} staff</div>
+                            </div>
+                        </div>
+                        {% if obligation.notes %}
+                        <div class="alert alert-warning mt-3 mb-0 py-2">
+                            <small>{{ obligation.notes }}</small>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="d-flex flex-column gap-2 ms-3">
+                        <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#detailModal{{ obligation.id }}">
+                            View Details
+                        </button>
+                        {% if obligation.status != 'completed' %}
+                        <button class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-send"></i> Remind
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="text-center text-muted py-5">
+            <i class="bi bi-clipboard-check fs-1 d-block mb-3"></i>
+            <p>No obligations found</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Upcoming Tab -->
+    <div class="tab-pane fade" id="upcoming">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="mb-4">Upcoming Obligations (Next 30 Days)</h5>
+                {% for obligation in upcoming_obligations %}
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="flex-fill">
+                                <div class="d-flex gap-2 mb-2">
+                                    <h6 class="mb-0">{{ obligation.title }}</h6>
+                                    <span class="badge {% if obligation.priority == 'high' %}bg-danger{% elif obligation.priority == 'medium' %}bg-warning{% else %}bg-secondary{% endif %}">
+                                        {{ obligation.get_priority_display }}
+                                    </span>
+                                </div>
+                                <p class="text-muted small mb-2">{{ obligation.description }}</p>
+                                <div class="d-flex gap-4 small">
+                                    <span class="text-muted">Due: {{ obligation.due_date }}</span>
+                                    <span class="text-warning">Days remaining calculated</span>
+                                </div>
+                            </div>
+                            <span class="badge {% if obligation.status == 'completed' %}bg-success{% elif obligation.status == 'in-progress' %}bg-primary{% elif obligation.status == 'pending' %}bg-warning{% else %}bg-danger{% endif %}">
+                                {{ obligation.get_status_display }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-muted text-center">No upcoming obligations</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Reports Tab -->
+    <div class="tab-pane fade" id="reports">
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="mb-4">Compliance Report</h5>
+                        <div class="list-group list-group-flush">
+                            <div class="list-group-item d-flex justify-content-between">
+                                <span>Total Obligations</span>
+                                <strong>{{ total_obligations }}</strong>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between bg-success bg-opacity-10">
+                                <span>Completed</span>
+                                <strong class="text-success">{{ completed_obligations }}</strong>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between bg-primary bg-opacity-10">
+                                <span>In Progress</span>
+                                <strong class="text-primary">{{ in_progress_obligations }}</strong>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between bg-danger bg-opacity-10">
+                                <span>Overdue</span>
+                                <strong class="text-danger">{{ overdue_obligations }}</strong>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between bg-purple bg-opacity-10">
+                                <span>Compliance Rate</span>
+                                <strong class="text-purple">{{ compliance_rate }}%</strong>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary w-100 mt-3">
+                            <i class="bi bi-download me-2"></i>
+                            Download Full Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="mb-4">Obligations by Category</h5>
+                        {% for stat in category_stats %}
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="badge {% if stat.code == 'regulatory' %}bg-purple{% elif stat.code == 'compliance' %}bg-primary{% elif stat.code == 'internal' %}bg-success{% else %}bg-warning{% endif %}">
+                                            {{ stat.name }}
+                                        </span>
+                                        <small class="text-muted">{{ stat.completed }}/{{ stat.total }}</small>
+                                    </div>
+                                    <span class="small">{{ stat.rate }}%</span>
+                                </div>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar" style="width: {{ stat.rate }}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analytics Tab -->
+    <div class="tab-pane fade" id="analytics">
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="mb-4">Obligations by Priority</h5>
+                        {% for stat in priority_stats %}
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="badge {% if stat.code == 'high' %}bg-danger{% elif stat.code == 'medium' %}bg-warning{% else %}bg-secondary{% endif %}">
+                                        {{ stat.name }} priority
+                                    </span>
+                                    <span>{{ stat.completed }}/{{ stat.total }}</span>
+                                </div>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar" style="width: {% if stat.total > 0 %}{{ stat.completed|floatformat:0|add:"0"|mul:100|div:stat.total }}{% else %}0{% endif %}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .text-purple { color: #8b5cf6; }
+    .bg-purple { background-color: #8b5cf6; }
+</style>
+{% endblock %}

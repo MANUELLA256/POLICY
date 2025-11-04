@@ -1,0 +1,277 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ action }} Policy - CentenaryBank{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>{{ action }} Policy</h1>
+    <a href="{% url 'policies:policy_list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-2"></i>
+        Back to Policies
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="row g-3">
+                        <!-- Policy Template Selector -->
+                        <div class="col-12">
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle me-2"></i>
+                                <strong>Tip:</strong> Select a policy template below to automatically fill in the policy number, name, and division. You can also enter custom details manually.
+                            </div>
+                            <label for="{{ form.policy_template.id_for_label }}" class="form-label">
+                                {{ form.policy_template.label }}
+                            </label>
+                            {{ form.policy_template }}
+                            {% if form.policy_template.help_text %}
+                            <div class="form-text">{{ form.policy_template.help_text }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-12"><hr></div>
+                        
+                        <!-- Division -->
+                        <div class="col-md-6">
+                            <label for="{{ form.division.id_for_label }}" class="form-label">
+                                {{ form.division.label }} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.division }}
+                            {% if form.division.errors %}
+                            <div class="text-danger small mt-1">{{ form.division.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Policy Number -->
+                        <div class="col-md-6">
+                            <label for="{{ form.policy_number.id_for_label }}" class="form-label">
+                                {{ form.policy_number.label }} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.policy_number }}
+                            {% if form.policy_number.errors %}
+                            <div class="text-danger small mt-1">{{ form.policy_number.errors }}</div>
+                            {% endif %}
+                            <div class="form-text">Unique policy identifier (e.g., 1, 2, 3...)</div>
+                        </div>
+                        
+                        <!-- Policy Name -->
+                        <div class="col-12">
+                            <label for="{{ form.policy_name.id_for_label }}" class="form-label">
+                                {{ form.policy_name.label }} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.policy_name }}
+                            {% if form.policy_name.errors %}
+                            <div class="text-danger small mt-1">{{ form.policy_name.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Document Upload -->
+                        <div class="col-12">
+                            <label for="{{ form.document.id_for_label }}" class="form-label">
+                                {{ form.document.label }}
+                            </label>
+                            {{ form.document }}
+                            {% if form.document.errors %}
+                            <div class="text-danger small mt-1">{{ form.document.errors }}</div>
+                            {% endif %}
+                            <div class="form-text">Upload policy document (PDF, DOC, DOCX - Max 10MB)</div>
+                            {% if policy and policy.document %}
+                            <div class="mt-2">
+                                <small class="text-success">
+                                    <i class="bi bi-file-earmark-check me-1"></i>
+                                    Current file: <a href="{{ policy.document.url }}" target="_blank">{{ policy.document.name }}</a>
+                                </small>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Description -->
+                        <div class="col-12">
+                            <label for="{{ form.description.id_for_label }}" class="form-label">
+                                {{ form.description.label }}
+                            </label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                            <div class="text-danger small mt-1">{{ form.description.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Owner -->
+                        <div class="col-md-6">
+                            <label for="{{ form.owner.id_for_label }}" class="form-label">
+                                {{ form.owner.label }} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.owner }}
+                            {% if form.owner.errors %}
+                            <div class="text-danger small mt-1">{{ form.owner.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Status -->
+                        <div class="col-md-6">
+                            <label for="{{ form.status.id_for_label }}" class="form-label">
+                                {{ form.status.label }} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.status }}
+                            {% if form.status.errors %}
+                            <div class="text-danger small mt-1">{{ form.status.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Date of Creation -->
+                        <div class="col-md-4">
+                            <label for="{{ form.date_of_creation.id_for_label }}" class="form-label">
+                                {{ form.date_of_creation.label }} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.date_of_creation }}
+                            {% if form.date_of_creation.errors %}
+                            <div class="text-danger small mt-1">{{ form.date_of_creation.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Date of Approval -->
+                        <div class="col-md-4">
+                            <label for="{{ form.date_of_approval.id_for_label }}" class="form-label">
+                                {{ form.date_of_approval.label }}
+                            </label>
+                            {{ form.date_of_approval }}
+                            {% if form.date_of_approval.errors %}
+                            <div class="text-danger small mt-1">{{ form.date_of_approval.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Expiry Date -->
+                        <div class="col-md-4">
+                            <label for="{{ form.expiry_date.id_for_label }}" class="form-label">
+                                {{ form.expiry_date.label }} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.expiry_date }}
+                            {% if form.expiry_date.errors %}
+                            <div class="text-danger small mt-1">{{ form.expiry_date.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Total Employees -->
+                        <div class="col-md-6">
+                            <label for="{{ form.total_employees.id_for_label }}" class="form-label">
+                                {{ form.total_employees.label }}
+                            </label>
+                            {{ form.total_employees }}
+                            {% if form.total_employees.errors %}
+                            <div class="text-danger small mt-1">{{ form.total_employees.errors }}</div>
+                            {% endif %}
+                            <div class="form-text">Number of employees required to acknowledge</div>
+                        </div>
+                        
+                        <!-- Acknowledged By -->
+                        <div class="col-md-6">
+                            <label for="{{ form.acknowledged_by.id_for_label }}" class="form-label">
+                                {{ form.acknowledged_by.label }}
+                            </label>
+                            {{ form.acknowledged_by }}
+                            {% if form.acknowledged_by.errors %}
+                            <div class="text-danger small mt-1">{{ form.acknowledged_by.errors }}</div>
+                            {% endif %}
+                            <div class="form-text">Number of employees who have acknowledged</div>
+                        </div>
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-2"></i>
+                            Save Policy
+                        </button>
+                        <a href="{% url 'policies:policy_list' %}" class="btn btn-outline-secondary">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title mb-3">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Help & Guidelines
+                </h5>
+                <div class="mb-3">
+                    <h6 class="text-muted">Required Fields</h6>
+                    <p class="small">Fields marked with <span class="text-danger">*</span> are required.</p>
+                </div>
+                <div class="mb-3">
+                    <h6 class="text-muted">Policy Templates</h6>
+                    <p class="small">Select a predefined policy template from the dropdown to automatically fill in the policy number, name, and division based on your organization's standard policies.</p>
+                </div>
+                <div class="mb-3">
+                    <h6 class="text-muted">Policy Number</h6>
+                    <p class="small">Each policy has a unique number (e.g., 1, 2, 3...). This is automatically filled when you select a template.</p>
+                </div>
+                <div class="mb-3">
+                    <h6 class="text-muted">Status Options</h6>
+                    <ul class="small">
+                        <li><strong>Draft:</strong> Policy is being created</li>
+                        <li><strong>Under Review:</strong> Policy is being reviewed</li>
+                        <li><strong>Active:</strong> Policy is in effect</li>
+                        <li><strong>Archived:</strong> Policy is no longer active</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const templateSelect = document.getElementById('policy-template-select');
+    const divisionSelect = document.getElementById('id_division');
+    const policyNumberInput = document.getElementById('id_policy_number');
+    const policyNameInput = document.getElementById('id_policy_name');
+    
+    if (templateSelect) {
+        templateSelect.addEventListener('change', function() {
+            const selectedValue = this.value;
+            
+            if (selectedValue) {
+                // Parse the template value: "number|name|division"
+                const parts = selectedValue.split('|');
+                if (parts.length === 3) {
+                    const [number, name, division] = parts;
+                    
+                    // Auto-fill the fields
+                    policyNumberInput.value = number;
+                    policyNameInput.value = name;
+                    divisionSelect.value = division;
+                    
+                    // Highlight the fields to show they've been auto-filled
+                    [policyNumberInput, policyNameInput, divisionSelect].forEach(field => {
+                        field.classList.add('border-success');
+                        setTimeout(() => {
+                            field.classList.remove('border-success');
+                        }, 2000);
+                    });
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

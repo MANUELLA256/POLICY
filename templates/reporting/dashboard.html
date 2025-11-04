@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Reports Dashboard - CentenaryBank{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">📊 Reports & Analytics</h1>
+            <p class="text-muted">Generate and manage system reports</p>
+        </div>
+        <a href="{% url 'reporting:generate' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-2"></i>Generate New Report
+        </a>
+    </div>
+
+    {% if messages %}
+    <div class="mb-4">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <small class="text-muted text-uppercase">Total Reports</small>
+                            <h3 class="mb-0 mt-1">{{ total_reports }}</h3>
+                        </div>
+                        <div class="text-primary">
+                            <i class="bi bi-file-earmark-bar-graph" style="font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <small class="text-muted text-uppercase">Scheduled Reports</small>
+                            <h3 class="mb-0 mt-1">{{ scheduled_reports.count }}</h3>
+                        </div>
+                        <div class="text-success">
+                            <i class="bi bi-clock-history" style="font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <small class="text-muted text-uppercase">Report Types</small>
+                            <h3 class="mb-0 mt-1">{{ report_types|length }}</h3>
+                        </div>
+                        <div class="text-info">
+                            <i class="bi bi-grid-3x3-gap" style="font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white border-0 py-3">
+            <h5 class="mb-0">Quick Actions</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <a href="{% url 'reporting:generate' %}" class="text-decoration-none">
+                        <div class="card border border-primary">
+                            <div class="card-body text-center">
+                                <i class="bi bi-plus-circle text-primary" style="font-size: 2rem;"></i>
+                                <p class="mb-0 mt-2 text-primary fw-bold">Generate Report</p>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="{% url 'reporting:analytics' %}" class="text-decoration-none">
+                        <div class="card border border-info">
+                            <div class="card-body text-center">
+                                <i class="bi bi-graph-up text-info" style="font-size: 2rem;"></i>
+                                <p class="mb-0 mt-2 text-info fw-bold">View Analytics</p>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Reports -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white border-0 py-3">
+            <h5 class="mb-0">Recent Reports</h5>
+        </div>
+        <div class="card-body">
+            {% if recent_reports %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Report Title</th>
+                            <th>Type</th>
+                            <th>Format</th>
+                            <th>Status</th>
+                            <th>Records</th>
+                            <th>Generated At</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for report in recent_reports %}
+                        <tr>
+                            <td>{{ report.title }}</td>
+                            <td>{{ report.get_report_type_display }}</td>
+                            <td><span class="badge bg-secondary">{{ report.format|upper }}</span></td>
+                            <td>
+                                {% if report.status == 'completed' %}
+                                <span class="badge bg-success">{{ report.get_status_display }}</span>
+                                {% elif report.status == 'processing' %}
+                                <span class="badge bg-info">{{ report.get_status_display }}</span>
+                                {% elif report.status == 'failed' %}
+                                <span class="badge bg-danger">{{ report.get_status_display }}</span>
+                                {% else %}
+                                <span class="badge bg-warning">{{ report.get_status_display }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ report.total_records }}</td>
+                            <td>{{ report.generated_at|date:"Y-m-d H:i" }}</td>
+                            <td>
+                                {% if report.status == 'completed' %}
+                                <a href="{% url 'reporting:download_report' report.id %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-download me-1"></i>Download
+                                </a>
+                                {% else %}
+                                <span class="text-muted">N/A</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-inbox" style="font-size: 3rem; color: #dee2e6;"></i>
+                <p class="text-muted mt-3">No reports generated yet. Click "Generate New Report" to create one.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Scheduled Reports -->
+    {% if scheduled_reports %}
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 py-3">
+            <h5 class="mb-0">Scheduled Reports</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Name</th>
+                            <th>Type</th>
+                            <th>Frequency</th>
+                            <th>Next Run</th>
+                            <th>Last Run</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for scheduled in scheduled_reports %}
+                        <tr>
+                            <td>{{ scheduled.name }}</td>
+                            <td>{{ scheduled.get_report_type_display }}</td>
+                            <td><span class="badge bg-info">{{ scheduled.get_frequency_display }}</span></td>
+                            <td>{{ scheduled.next_run|date:"Y-m-d H:i" }}</td>
+                            <td>{{ scheduled.last_run|date:"Y-m-d H:i"|default:"Never" }}</td>
+                            <td>
+                                {% if scheduled.is_active %}
+                                <span class="badge bg-success">Active</span>
+                                {% else %}
+                                <span class="badge bg-secondary">Inactive</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

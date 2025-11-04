@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Attestation - ConfirmBank{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'attestations:attestation_list' %}">Attestations</a></li>
+            <li class="breadcrumb-item active">Delete Attestation</li>
+        </ol>
+    </nav>
+    <h1>Delete Attestation</h1>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Confirm Deletion</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <strong><i class="bi bi-exclamation-triangle"></i> Warning:</strong> 
+                    This action cannot be undone. The attestation record will be permanently deleted.
+                </div>
+
+                <div class="mb-4">
+                    <h6>You are about to delete the following attestation:</h6>
+                    <div class="card mt-3">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <strong>Policy:</strong>
+                                    <p class="text-muted mb-0">{{ attestation.policy.policy_number }} - {{ attestation.policy.policy_name }}</p>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <strong>Staff Member:</strong>
+                                    <p class="text-muted mb-0">{{ attestation.staff_member.name }} ({{ attestation.staff_member.email }})</p>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <strong>Status:</strong>
+                                    <p class="mb-0">
+                                        <span class="badge {% if attestation.status == 'completed' %}bg-success{% elif attestation.status == 'pending' %}bg-warning{% else %}bg-danger{% endif %}">
+                                            {{ attestation.get_status_display }}
+                                        </span>
+                                    </p>
+                                </div>
+                                <div class="col-md-4">
+                                    <strong>Assigned Date:</strong>
+                                    <p class="text-muted mb-0">{{ attestation.assigned_date }}</p>
+                                </div>
+                                <div class="col-md-4">
+                                    <strong>Due Date:</strong>
+                                    <p class="text-muted mb-0">{{ attestation.due_date }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Yes, Delete Attestation
+                        </button>
+                        <a href="{% url 'attestations:attestation_list' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,386 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - CentenaryBank{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Dashboard Overview</h1>
+
+<!-- Top Stats -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card blue">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-file-text text-primary fs-4 me-2"></i>
+                    <small class="text-muted">Total Policies</small>
+                </div>
+                <h3 class="text-primary mb-1">{{ total_policies }}</h3>
+                <small class="text-muted">{{ active_policies }} active</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card green">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-check-square text-success fs-4 me-2"></i>
+                    <small class="text-muted">Attestations</small>
+                </div>
+                <h3 class="text-success mb-1">{{ attestation_completion_rate }}%</h3>
+                <small class="text-muted">{{ completed_attestations }}/{{ total_attestations }} completed</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card purple">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-clipboard-check text-purple fs-4 me-2"></i>
+                    <small class="text-muted">Obligations</small>
+                </div>
+                <h3 class="text-purple mb-1">{{ obligation_compliance_rate }}%</h3>
+                <small class="text-muted">{{ completed_obligations }}/{{ total_obligations }} completed</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card gray">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-people text-secondary fs-4 me-2"></i>
+                    <small class="text-muted">Total Staff</small>
+                </div>
+                <h3 class="text-secondary">{{ total_staff }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Critical Alerts -->
+{% if expired_policies > 0 or overdue_attestations > 0 or overdue_obligations > 0 %}
+<div class="alert alert-danger border-2 mb-4">
+    <div class="d-flex align-items-start">
+        <i class="bi bi-exclamation-triangle-fill fs-4 me-3"></i>
+        <div class="flex-fill">
+            <h5 class="alert-heading">Critical Alerts - Immediate Action Required</h5>
+            <div class="row g-3 mt-2">
+                {% if expired_policies > 0 %}
+                <div class="col-md-4">
+                    <div class="p-3 bg-white border rounded">
+                        <small class="text-muted">Expired Policies</small>
+                        <h4 class="text-danger mb-0">{{ expired_policies }}</h4>
+                    </div>
+                </div>
+                {% endif %}
+                {% if overdue_attestations > 0 %}
+                <div class="col-md-4">
+                    <div class="p-3 bg-white border rounded">
+                        <small class="text-muted">Overdue Attestations</small>
+                        <h4 class="text-danger mb-0">{{ overdue_attestations }}</h4>
+                    </div>
+                </div>
+                {% endif %}
+                {% if overdue_obligations > 0 %}
+                <div class="col-md-4">
+                    <div class="p-3 bg-white border rounded">
+                        <small class="text-muted">Overdue Obligations</small>
+                        <h4 class="text-danger mb-0">{{ overdue_obligations }}</h4>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Policy Status Overview -->
+<h2 class="mb-3">Policy Status Overview</h2>
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card border-success border-2 bg-success bg-opacity-10">
+            <div class="card-body">
+                <p class="text-muted mb-2">Active Policies</p>
+                <h3 class="text-success mb-2">{{ active_policies }}</h3>
+                <small class="text-muted">out of {{ total_policies }} total</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-secondary border-2 bg-secondary bg-opacity-10">
+            <div class="card-body">
+                <p class="text-muted mb-2">Draft Policies</p>
+                <h3 class="text-secondary mb-2">{{ draft_policies }}</h3>
+                <small class="text-muted">out of {{ total_policies }} total</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-primary border-2 bg-primary bg-opacity-10">
+            <div class="card-body">
+                <p class="text-muted mb-2">Under Review</p>
+                <h3 class="text-primary mb-2">{{ review_policies }}</h3>
+                <small class="text-muted">out of {{ total_policies }} total</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-secondary border-2 bg-secondary bg-opacity-10">
+            <div class="card-body">
+                <p class="text-muted mb-2">Archived</p>
+                <h3 class="text-secondary mb-2">{{ archived_policies }}</h3>
+                <small class="text-muted">out of {{ total_policies }} total</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-danger border-2 bg-danger bg-opacity-10">
+            <div class="card-body">
+                <p class="text-muted mb-2">Expired Policies</p>
+                <h3 class="text-danger mb-2">{{ expired_policies }}</h3>
+                <small class="text-muted mb-3 d-block">out of {{ total_policies }} total</small>
+                <div class="border-top pt-3">
+                    <small class="text-danger">
+                        <i class="bi bi-exclamation-circle me-1"></i>
+                        Requires immediate attention
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-warning border-2 bg-warning bg-opacity-10">
+            <div class="card-body">
+                <p class="text-muted mb-2">Due for Review</p>
+                <h3 class="text-warning mb-2">{{ due_for_review }}</h3>
+                <small class="text-muted mb-3 d-block">out of {{ total_policies }} total</small>
+                <div class="border-top pt-3">
+                    <small class="text-warning">
+                        <i class="bi bi-exclamation-circle me-1"></i>
+                        Review within 7 days
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Attestations Overview -->
+<h2 class="mb-3">Attestations Overview</h2>
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-check-square text-primary me-2"></i>
+                    <small class="text-muted">Total Attestations</small>
+                </div>
+                <h4 class="text-primary">{{ total_attestations }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-success bg-success bg-opacity-10">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-check-circle text-success me-2"></i>
+                    <small class="text-muted">Completed</small>
+                </div>
+                <h4 class="text-success">{{ completed_attestations }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-warning bg-warning bg-opacity-10">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-clock text-warning me-2"></i>
+                    <small class="text-muted">Pending</small>
+                </div>
+                <h4 class="text-warning">{{ pending_attestations }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-danger bg-danger bg-opacity-10">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-exclamation-circle text-danger me-2"></i>
+                    <small class="text-muted">Overdue</small>
+                </div>
+                <h4 class="text-danger">{{ overdue_attestations }}</h4>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Obligations Overview -->
+<h2 class="mb-3">Obligations Overview</h2>
+<div class="row g-4 mb-4">
+    <div class="col-md-2">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-clipboard-check text-purple me-2"></i>
+                    <small class="text-muted">Total</small>
+                </div>
+                <h4 class="text-purple">{{ total_obligations }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card border-success bg-success bg-opacity-10">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-check-circle text-success me-2"></i>
+                    <small class="text-muted">Completed</small>
+                </div>
+                <h4 class="text-success">{{ completed_obligations }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card border-primary bg-primary bg-opacity-10">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-arrow-up text-primary me-2"></i>
+                    <small class="text-muted">In Progress</small>
+                </div>
+                <h4 class="text-primary">{{ in_progress_obligations }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card border-warning bg-warning bg-opacity-10">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-clock text-warning me-2"></i>
+                    <small class="text-muted">Upcoming</small>
+                </div>
+                <h4 class="text-warning">{{ upcoming_obligations }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card border-danger bg-danger bg-opacity-10">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-exclamation-circle text-danger me-2"></i>
+                    <small class="text-muted">Overdue</small>
+                </div>
+                <h4 class="text-danger">{{ overdue_obligations }}</h4>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Compliance Summary -->
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title mb-4">Compliance Summary</h5>
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between mb-2">
+                        <small class="text-muted">Policy Compliance</small>
+                        <small>{{ active_policies }}%</small>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar" role="progressbar" style="width: {{ active_policies }}%"></div>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between mb-2">
+                        <small class="text-muted">Attestation Rate</small>
+                        <small>{{ attestation_completion_rate }}%</small>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-success" role="progressbar" style="width: {{ attestation_completion_rate }}%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <small class="text-muted">Obligation Compliance</small>
+                        <small>{{ obligation_compliance_rate }}%</small>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-purple" role="progressbar" style="width: {{ obligation_compliance_rate }}%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title mb-4">Quick Actions Needed</h5>
+                <div class="d-flex flex-column gap-2">
+                    {% if expired_policies > 0 %}
+                    <div class="alert alert-danger mb-0 py-2 d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="bi bi-exclamation-circle me-2"></i>
+                            <small>{{ expired_policies }} expired policies need review</small>
+                        </div>
+                        <span class="badge bg-danger">Urgent</span>
+                    </div>
+                    {% endif %}
+                    {% if overdue_attestations > 0 %}
+                    <div class="alert alert-danger mb-0 py-2 d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="bi bi-exclamation-circle me-2"></i>
+                            <small>{{ overdue_attestations }} overdue attestations</small>
+                        </div>
+                        <span class="badge bg-danger">Urgent</span>
+                    </div>
+                    {% endif %}
+                    {% if overdue_obligations > 0 %}
+                    <div class="alert alert-danger mb-0 py-2 d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="bi bi-exclamation-circle me-2"></i>
+                            <small>{{ overdue_obligations }} overdue obligations</small>
+                        </div>
+                        <span class="badge bg-danger">Urgent</span>
+                    </div>
+                    {% endif %}
+                    {% if due_for_review > 0 %}
+                    <div class="alert alert-warning mb-0 py-2 d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="bi bi-clock me-2"></i>
+                            <small>{{ due_for_review }} policies due for review</small>
+                        </div>
+                        <span class="badge bg-warning text-dark">Soon</span>
+                    </div>
+                    {% endif %}
+                    {% if pending_attestations > 0 %}
+                    <div class="alert alert-warning mb-0 py-2 d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="bi bi-clock me-2"></i>
+                            <small>{{ pending_attestations }} pending attestations</small>
+                        </div>
+                        <span class="badge bg-warning text-dark">Pending</span>
+                    </div>
+                    {% endif %}
+                    {% if upcoming_obligations > 0 %}
+                    <div class="alert alert-info mb-0 py-2 d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="bi bi-clock me-2"></i>
+                            <small>{{ upcoming_obligations }} upcoming obligations</small>
+                        </div>
+                        <span class="badge bg-info text-dark">Upcoming</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .text-purple { color: #8b5cf6; }
+    .bg-purple { background-color: #8b5cf6; }
+</style>
+{% endblock %}
